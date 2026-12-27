@@ -19,7 +19,7 @@ final class TrayState: ObservableObject {
     }
 
     func stop(_ proc: AIProcess) {
-        _ = ProcessMonitor.stopProcess(pid: proc.id)
+        _ = ProcessMonitor.stopProcess(proc)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
             self?.refresh()
         }
@@ -124,6 +124,8 @@ struct LocalTrayApp: App {
             }
             .padding(14)
             .frame(width: 320)
+            .onAppear { state.refresh() }
+            .onReceive(Timer.publish(every: 5, on: .main, in: .common).autoconnect()) { _ in state.refresh() }
         }
         .menuBarExtraStyle(.window)
     }

@@ -26,8 +26,11 @@ public enum MCPConfigAudit {
             guard let data = try? Data(contentsOf: url),
                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
             let servers = (obj["mcpServers"] as? [String: Any]) ?? (obj["servers"] as? [String: Any]) ?? [:]
-            if !servers.isEmpty {
-                out.append(MCPServerSummary(client: client, count: servers.count, path: url.lastPathComponent))
+            // Claude Code also keeps servers per project, under projects.<path>.mcpServers.
+            let projects = (obj["projects"] as? [String: Any])?.values.compactMap { $0 as? [String: Any] } ?? []
+            let count = projects.reduce(servers.count) { $0 + (($1["mcpServers"] as? [String: Any])?.count ?? 0) }
+            if count > 0 {
+                out.append(MCPServerSummary(client: client, count: count, path: url.lastPathComponent))
             }
         }
         return out
